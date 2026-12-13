@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: aero_maintenance_db
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aero}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aero}
+      POSTGRES_DB: ${POSTGRES_DB:-aero_maintenance}
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - aero_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "pg_isready -U ${POSTGRES_USER:-aero} -d ${POSTGRES_DB:-aero_maintenance}"
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  aero_pgdata:
